@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
@@ -37,6 +38,7 @@ import java.util.concurrent.Executors;
  */
 public class BubbleService extends AccessibilityService {
     private static final String X_PACKAGE = "com.twitter.android";
+    private static final String CLAUDE_PACKAGE = "com.anthropic.claude";
     private static final int MAX_SCREEN_CHARS = 6000;
 
     private static volatile boolean running;
@@ -122,7 +124,7 @@ public class BubbleService extends AccessibilityService {
             Object[] st = (Object[]) v.getTag();
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    v.setTag(new Object[]{e.getRawX(), e.getRawY(), lp.x, lp.y, false});
+                    v.setTag(new Object[]{e.getRawX(), e.getRawY(), lp.x, lp.y, false, e.getEventTime()});
                     return true;
                 case MotionEvent.ACTION_MOVE: {
                     if (st == null) return true;
@@ -138,6 +140,7 @@ public class BubbleService extends AccessibilityService {
                 }
                 case MotionEvent.ACTION_UP:
                     if (st != null && (boolean) st[4]) prefs.saveBubblePosition(lp.x, lp.y);
+                    else if (st != null && e.getEventTime() - (long) st[5] > 500) onBubbleLongPress();
                     else onBubbleTap();
                     return true;
                 default:
@@ -170,13 +173,46 @@ public class BubbleService extends AccessibilityService {
 
     // ---------------------------------------------------------------- Rédaction
 
+    /** Appui long : colle dans le champ de réponse ce que tu as copié dans l'appli Claude. */
+    private void onBubbleLongPress() {
+        AccessibilityNodeInfo root = findXRoot();
+        AccessibilityNodeInfo field = root == null ? null : findEditable(root);
+        if (field == null) {
+            toast("Ouvre d'abord le champ « Répondre », puis appui long sur la bulle.");
+            return;
+        }
+        field.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+        if (field.performAction(AccessibilityNodeInfo.ACTION_PASTE)) toast("Réponse collée : relis-la et publie.");
+        else toast("Collage impossible : appui long dans le champ puis « Coller ».");
+    }
+
+    /** Sans clé API : envoie le post et tes consignes à l'appli Claude, qui rédige la réponse. */
+    private void askClaudeApp(String screen, String draft) {
+        String prompt = buildSystemPrompt() + "\n\n" + buildUserMessage(screen, draft);
+        Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, prompt)
+                .setPackage(CLAUDE_PACKAGE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(send);
+            toast("Envoie le message dans Claude, copie la réponse, reviens dans X puis appui long sur la bulle.");
+            return;
+        } catch (Exception ignored) { }
+        copy(prompt);
+        Intent open = getPackageManager().getLaunchIntentForPackage(CLAUDE_PACKAGE);
+        if (open == null) {
+            toast("Installe l'appli Claude depuis le Play Store.");
+            return;
+        }
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(open);
+        toast("Demande copiée : colle-la dans Claude, puis copie la réponse et reviens dans X.");
+    }
+
     private void onBubbleTap() {
         if (busy) return;
         final String key = prefs.apiKey();
-        if (key.isEmpty()) {
-            toast("Ajoute ta clé API dans l'appli « Bulle Réponse ».");
-            return;
-        }
         AccessibilityNodeInfo root = findXRoot();
         if (root == null) {
             toast("Je ne vois pas l'appli X à l'écran.");
@@ -191,6 +227,10 @@ public class BubbleService extends AccessibilityService {
         }
         if (screen.isEmpty()) {
             toast("Aucun texte lisible à l'écran.");
+            return;
+        }
+        if (key.isEmpty()) {
+            askClaudeApp(screen, draft);
             return;
         }
 

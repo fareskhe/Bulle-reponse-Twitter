@@ -2,7 +2,16 @@
 
 Une bulle flottante pour Android. Elle apparaît dans l'appli X. Quand tu la touches, elle lit le post affiché, demande une réponse à Claude et l'insère dans le champ de réponse. **C'est toi qui appuies sur « Répondre »** : l'appli ne publie jamais seule, ce qui reste dans les règles de X.
 
-## 1. Obtenir une clé API Anthropic
+## 1. Choisir le mode
+
+- **Sans clé API (par défaut)** : la bulle passe par l'**appli Claude** installée sur le téléphone, avec ton abonnement.
+  1. Dans X, appuie sur « Répondre », puis touche la bulle.
+  2. Claude s'ouvre avec la demande prête : envoie-la.
+  3. Copie la réponse et reviens dans X.
+  4. Fais un **appui long** sur la bulle : la réponse se colle dans le champ.
+- **Avec une clé API (facultatif)** : la réponse s'insère directement, sans quitter X.
+
+Pour obtenir une clé API :
 
 1. Va sur console.anthropic.com, crée un compte et ajoute quelques euros de crédit.
 2. Dans **API Keys**, crée une clé (elle commence par `sk-ant-`) et garde-la de côté.
@@ -21,7 +30,7 @@ Autre option : ouvre le dossier dans Android Studio, puis **Build → Build APK(
 ## 3. Installer sur le téléphone
 
 1. Copie `app-debug.apk` sur le téléphone et ouvre-le. Autorise l'installation depuis cette source si Android te le demande.
-2. Ouvre **Bulle Réponse**, colle ta clé API, règle tes consignes de ton, puis appuie sur **Enregistrer**.
+2. Ouvre **Bulle Réponse**, règle tes consignes de ton (et ta clé API si tu en as une), puis appuie sur **Enregistrer**.
 3. Appuie sur **Activer la bulle**. Dans Accessibilité, va dans *Applis téléchargées → Bulle Réponse (X)* et active-la.
 
 **Android 13 ou plus récent** : si l'option est grisée (« Paramètre restreint »), va dans *Paramètres → Applis → Bulle Réponse*, touche le menu **⋮** en haut à droite, choisis **Autoriser les paramètres restreints**, puis recommence l'étape 3.

@@ -49,9 +49,13 @@ public class MainActivity extends Activity {
         enable.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         col.addView(enable);
 
-        col.addView(label("Clé API Anthropic"));
+        col.addView(label("Clé API Anthropic (facultative)"));
+        TextView keyHelp = new TextView(this);
+        keyHelp.setText("Laisse vide pour passer par l'appli Claude et ton abonnement. "
+                + "Avec une clé, la réponse s'insère directement, sans quitter X.");
+        col.addView(keyHelp);
         keyField = new EditText(this);
-        keyField.setHint("sk-ant-…");
+        keyField.setHint("vide = appli Claude");
         keyField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         keyField.setText(prefs.apiKey());
         col.addView(keyField);
@@ -86,8 +90,12 @@ public class MainActivity extends Activity {
 
         TextView help = new TextView(this);
         help.setPadding(0, dp(16), 0, 0);
-        help.setText("Utilisation : ouvre X, appuie sur « Répondre » sous un post, puis touche la bulle. "
-                + "La réponse s'insère dans le champ : relis-la, modifie-la si besoin, et publie.\n\n"
+        help.setText("Sans clé API (appli Claude) :\n"
+                + "1. Dans X, appuie sur « Répondre » sous un post, puis touche la bulle.\n"
+                + "2. L'appli Claude s'ouvre avec la demande prête : envoie-la.\n"
+                + "3. Copie la réponse de Claude et reviens dans X.\n"
+                + "4. Appui long sur la bulle : la réponse se colle dans le champ. Relis et publie.\n\n"
+                + "Avec une clé API : touche la bulle, la réponse s'insère directement.\n\n"
                 + "Astuce : tape d'abord une idée dans le champ (ex. « pas d'accord, trop cher »), "
                 + "la bulle la transformera en réponse.\n\n"
                 + "Touche la bulle à nouveau pour obtenir une autre version. Fais-la glisser pour la déplacer.");
