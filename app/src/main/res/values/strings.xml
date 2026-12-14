@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bulle Réponse</string>
+    <string name="service_label">Bulle Réponse (X)</string>
+    <string name="service_description">Affiche une bulle quand l\'appli X est ouverte. Quand tu la touches, elle lit le texte visible à l\'écran, demande une réponse à Claude et l\'insère dans le champ de réponse. Elle ne publie jamais à ta place. Le texte de l\'écran n\'est lu et envoyé à Claude qu\'au moment où tu touches la bulle, et uniquement dans l\'appli X.</string>
+</resources>
